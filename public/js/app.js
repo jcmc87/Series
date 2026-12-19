@@ -57,7 +57,7 @@
     navBtn('Inicio', view.name === 'home', goHome);
     navBtn('Buscar', view.name === 'search', goSearch);
     navBtn('Pantalla TV', false, function () { location.href = '/pantalla'; }, 'hide-mob');
-    navBtn('Conectar', false, function () { location.href = '/conectar'; }, 'hide-mob');
+    navBtn('Conectar', false, function () { location.href = '/conectar'; });
     navBtn('Ajustes', view.name === 'settings', goSettings);
 
     var right = SL.el('div', { 'class': 'nav-right' });
