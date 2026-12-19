@@ -1,0 +1,12 @@
+{
+  "profiles": [
+    {
+      "id": "principal",
+      "name": "Principal",
+      "color": "#e50914",
+      "emoji": "😀",
+      "pinHash": "",
+      "created": 1700000000000
+    }
+  ]
+}

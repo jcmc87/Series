@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Conectar dispositivos · Mi Netflix casero</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <script src="/js/compat.js"></script>
+</head>
+<body>
+  <div class="page">
+    <div style="margin-bottom:18px">
+      <a href="/" class="btn-ghost" style="padding:8px 14px;border-radius:4px">← Volver</a>
+    </div>
+    <h1>Conectar dispositivos</h1>
+    <p class="muted">Abre cualquiera de estas direcciones en el navegador de tu TV, celular o tablet (conectados al mismo WiFi).</p>
+    <div id="urls" class="grid" style="padding:0"></div>
+    <div id="hints"></div>
+    <div class="panel" style="margin-top:20px">
+      <h3>Consejos de red y Firewall</h3>
+      <ul id="tips" style="line-height:1.6"></ul>
+    </div>
+  </div>
+
+  <script src="/js/core.js"></script>
+  <script>
+    (function () {
+      var SL = window.SL;
+      SL.started = true;
+      var urlsEl = document.getElementById('urls');
+      var hintsEl = document.getElementById('hints');
+      var tipsEl = document.getElementById('tips');
+
+      SL.api('GET', '/api/network').then(function (d) {
+        if (!d.urls || !d.urls.length) {
+          urlsEl.innerHTML = '<div class="banner error">No se detectó una IP de red local. Verifica que la PC esté conectada al WiFi o cable Ethernet.</div>';
+        } else {
+          d.urls.forEach(function (u) {
+            var card = SL.el('div', { 'class': 'panel', style: 'margin-right:16px;text-align:center;min-width:260px' });
+            card.innerHTML = '<div style="font-size:18px;font-weight:bold;margin-bottom:6px">' + SL.esc(u.name) + '</div>' +
+              '<div style="font-size:20px;color:#4da3ff;margin-bottom:12px"><a href="' + SL.esc(u.url) + '">' + SL.esc(u.url) + '</a></div>' +
+              '<img src="' + u.qr + '" alt="QR" style="background:#fff;padding:6px;border-radius:6px;max-width:220px">' +
+              '<div class="muted" style="font-size:13px;margin-top:10px">TV/Pantalla: ' + SL.esc(u.url) + '/pantalla<br>Diagnóstico: ' + SL.esc(u.url) + '/diagnostico</div>';
+            urlsEl.appendChild(card);
+          });
+        }
+        (d.hints || []).forEach(function (h) {
+          var b = SL.el('div', { 'class': 'banner' });
+          b.style.whiteSpace = 'pre-wrap';
+          b.textContent = h.text;
+          hintsEl.appendChild(b);
+        });
+        if (d.remote && d.remote.enabled && d.remote.url) {
+          var rb = SL.el('div', { 'class': 'panel' });
+          rb.innerHTML = '<h3>Acceso remoto (túnel activo)</h3><a href="' + SL.esc(d.remote.url) + '">' + SL.esc(d.remote.url) + '</a>';
+          hintsEl.appendChild(rb);
+        }
+        (d.tips || []).forEach(function (t) {
+          tipsEl.appendChild(SL.el('li', { text: t }));
+        });
+      }).catch(function (e) {
+        urlsEl.innerHTML = '<div class="banner error">' + SL.esc(e.message) + '</div>';
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,27 @@
+{
+  "port": 8080,
+  "libraries": [],
+  "extensions": ["mkv", "mp4", "m4v", "mov", "avi", "webm", "ts", "wmv", "mpg", "mpeg"],
+  "autoScan": true,
+  "autoNextSeconds": 10,
+  "uiMode": "auto",
+  "tmdb": {
+    "enabled": false,
+    "apiKey": "",
+    "language": "es-MX"
+  },
+  "transcode": {
+    "maxSessions": 3,
+    "hwAccel": "auto",
+    "tv": { "maxHeight": 1080, "maxBitrateK": 8000 },
+    "pc": { "maxHeight": 1080, "maxBitrateK": 8000 },
+    "mobile": { "maxHeight": 720, "maxBitrateK": 3500 }
+  },
+  "adminPinHash": "",
+  "remote": {
+    "enabled": false,
+    "passwordHash": "",
+    "tunnel": "cloudflared",
+    "secret": ""
+  }
+}

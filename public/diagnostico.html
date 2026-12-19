@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Diagnóstico · Mi Netflix casero</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <script src="/js/compat.js"></script>
+</head>
+<body>
+  <div class="page">
+    <div style="margin-bottom:18px">
+      <a href="/" class="btn-ghost" style="padding:8px 14px;border-radius:4px">← Volver</a>
+    </div>
+    <h1>Diagnóstico del navegador</h1>
+    <p class="muted">Abre esta página desde tu Android TV, celular o PC para ver exactamente qué formatos soporta.</p>
+    <div class="panel">
+      <h3>Capacidades detectadas</h3>
+      <div id="caps"></div>
+    </div>
+    <div class="panel">
+      <h3>Probar reproducción en cada modo</h3>
+      <p class="muted">Genera un video de prueba de 8 s con FFmpeg y lo reproduce aquí usando el pipeline real.</p>
+      <div id="tests"></div>
+    </div>
+  </div>
+
+  <script src="/vendor/hls.min.js"></script>
+  <script src="/js/core.js"></script>
+  <script src="/js/player.js"></script>
+  <script>
+    (function () {
+      var SL = window.SL;
+      SL.started = true;
+      var capsEl = document.getElementById('caps');
+      var testsEl = document.getElementById('tests');
+      var caps = SL.probeCaps();
+      var ua = navigator.userAgent || '';
+      var m = ua.match(/Chrome\/([\d.]+)/);
+
+      function row(k, v, cls) {
+        var r = SL.el('div', { 'class': 'kv' });
+        r.appendChild(SL.el('div', { 'class': 'k', text: k }));
+        r.appendChild(SL.el('div', { 'class': 'v ' + (cls || ''), text: v }));
+        capsEl.appendChild(r);
+      }
+      function yn(b) { return b ? 'SÍ' : 'NO'; }
+
+      row('User-Agent', ua);
+      row('Versión de Chromium', m ? m[1] : 'No detectada');
+      row('Resolución de pantalla', window.screen.width + 'x' + window.screen.height + ' (ventana ' + window.innerWidth + 'x' + window.innerHeight + ')');
+      row('Modo detectado', SL.kind.toUpperCase());
+      Object.keys(caps).forEach(function (k) {
+        row(k, yn(caps[k]), caps[k] ? 'ok' : 'warn');
+      });
+
+      SL.api('GET', '/api/diag/tests').then(function (d) {
+        (d.tests || []).forEach(function (t) {
+          var b = SL.el('button', { 'class': 'btn-red', style: 'margin:0 10px 10px 0', text: t.title });
+          b.onclick = function () { SL.player.open(t.id, { profileId: '' }); };
+          testsEl.appendChild(b);
+        });
+      }).catch(function (e) {
+        testsEl.appendChild(SL.el('div', { 'class': 'err', text: e.message }));
+      });
+    })();
+  </script>
+</body>
+</html>

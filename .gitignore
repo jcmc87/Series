@@ -1,0 +1,30 @@
+# Dependencias y binarios
+node_modules/
+
+# Cache temporal, registros y videos locales
+cache/
+logs/
+.tmp/
+origen/
+*.mkv
+*.mp4
+*.avi
+*.m4v
+*.mov
+*.webm
+*.ts
+*.wmv
+*.mpg
+*.mpeg
+
+# Datos personales / en tiempo de ejecucion (se conservan los .example.json)
+data/*
+!data/*.example.json
+
+# Sistema y editores
+.DS_Store
+Thumbs.db
+*.log
+*.tmp
+*.bak
+*.corrupt-*

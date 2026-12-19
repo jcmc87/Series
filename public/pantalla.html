@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pantalla TV · Mi Netflix casero</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <script src="/js/compat.js"></script>
+</head>
+<body class="mode-tv">
+  <div id="standby" style="min-height:100vh;display:-webkit-flex;display:flex;-webkit-flex-direction:column;flex-direction:column;-webkit-align-items:center;align-items:center;-webkit-justify-content:center;justify-content:center;text-align:center;padding:6%">
+    <div style="color:#e50914;font-weight:bold;font-size:32px;letter-spacing:1px;margin-bottom:16px">SERIES · PANTALLA</div>
+    <h1 id="dev-name" style="font-size:44px;margin:0 0 12px 0">Conectando...</h1>
+    <p id="status" class="muted" style="font-size:22px;margin:0 0 28px 0">Preparando conexión con el servidor...</p>
+
+    <button id="btn-activate" class="btn-red" style="font-size:26px;padding:18px 36px;margin-bottom:24px">Presiona OK para activar</button>
+
+    <div style="margin-top:16px">
+      <a href="/" style="color:#6ab0ff;font-size:20px;margin:0 14px">← Ir al catálogo</a>
+      <a href="/diagnostico" style="color:#6ab0ff;font-size:20px;margin:0 14px">Diagnóstico</a>
+      <a href="/conectar" style="color:#6ab0ff;font-size:20px;margin:0 14px">Ver QR</a>
+    </div>
+  </div>
+
+  <script src="/vendor/hls.min.js"></script>
+  <script src="/js/core.js"></script>
+  <script src="/js/realtime.js"></script>
+  <script src="/js/player.js"></script>
+  <script>
+    (function () {
+      var SL = window.SL;
+      SL.started = true;
+      var activated = false;
+      var btn = document.getElementById('btn-activate');
+      var nameEl = document.getElementById('dev-name');
+      var statusEl = document.getElementById('status');
+
+      function unlockAudio() {
+        try {
+          var a = document.createElement('audio');
+          a.src = 'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA';
+          var p = a.play();
+          if (p && p.catch) p.catch(function () {});
+        } catch (e) { /* */ }
+        activated = true;
+        btn.classList.add('hidden');
+        statusEl.textContent = 'En línea · Listo para recibir desde tu celular o PC';
+      }
+
+      btn.onclick = unlockAudio;
+      setTimeout(function () { btn.focus(); }, 100);
+
+      SL.rt.on('status', function (s) {
+        if (!s.connected) statusEl.textContent = 'Sin conexión con el servidor. Reintentando...';
+        else if (activated) statusEl.textContent = 'En línea · Listo para recibir desde tu celular o PC';
+      });
+
+      SL.rt.on('welcome', function (m) {
+        if (m.device) nameEl.textContent = m.device.name;
+        statusEl.textContent = activated ? 'En línea · Listo para recibir desde tu celular o PC' : 'Pulsa OK una vez para permitir reproducir con sonido';
+        if (m.resume) {
+          SL.player.open(m.resume.episodeId, { profileId: m.resume.profileId || '', startAt: m.resume.pos || 0, isScreen: true });
+        }
+      });
+
+      SL.rt.on('cmd', function (m) {
+        var cmd = m && m.cmd;
+        if (!cmd) return;
+        if (cmd.action === 'load') {
+          SL.player.open(cmd.episodeId, { profileId: cmd.profileId || '', startAt: cmd.pos || 0, isScreen: true });
+        } else {
+          SL.player.command(cmd);
+        }
+      });
+
+      SL.rt.start({ screen: true });
+      setInterval(function () {
+        if (SL.rt.isConnected()) SL.rt.reportState(SL.player.getState());
+      }, 1000);
+    })();
+  </script>
+</body>
+</html>

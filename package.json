@@ -1,0 +1,25 @@
+{
+  "name": "series-local",
+  "version": "1.0.0",
+  "description": "Mi Netflix casero: servidor local de series y peliculas con reproduccion en el navegador (directo, remux o transcodificacion automatica).",
+  "main": "server/index.js",
+  "private": true,
+  "license": "UNLICENSED",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "start": "node server/index.js",
+    "postinstall": "node scripts/copy-vendor.js",
+    "test:media": "node scripts/test-media.js"
+  },
+  "dependencies": {
+    "chokidar": "^3.6.0",
+    "express": "^4.19.2",
+    "ffmpeg-static": "^5.2.0",
+    "ffprobe-static": "^3.1.0",
+    "hls.js": "^1.5.15",
+    "qrcode": "^1.5.4",
+    "ws": "^8.18.0"
+  }
+}
